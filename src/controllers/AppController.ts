@@ -1,38 +1,27 @@
-import type { PageType } from "@/types";
+import Router from "@/router";
 
-import { PAGE_CONFIG } from "@/constants/plug";
+import ChatsCommunication from "@/pages/ChatsCommunication";
+import ProfileSettings from "@/pages/ProfileSettings";
+import ServerError from "@/pages/ServerError";
+import NotFound from "@/pages/NotFound";
+import SignIn from "@/pages/SignIn";
+import SignUp from "@/pages/SignUp";
 
 export default class AppController {
-	private state: PageType;
-	private appElement: HTMLElement | null;
+	private readonly router: Router;
 
 	constructor() {
-		this.state = "plug";
-		this.appElement = document.getElementById("app");
-
-		this.setupClick();
+		this.router = new Router("#app");
 	}
 
-	private setupClick() {
-		if (!this.appElement) return;
-
-		this.appElement.addEventListener("click", (event: Event) => {
-			const dataHref = (event.target as HTMLElement)
-				?.closest("[data-href]")
-				?.getAttribute("data-href");
-			if (!dataHref) return;
-
-			this.state = (dataHref as PageType) ?? "plug";
-
-			this.render();
-		});
-	}
-
-	public render() {
-		if (!this.appElement || !this.state) return;
-
-		const currentPlug = new PAGE_CONFIG[this.state]();
-
-		this.appElement.replaceChildren(currentPlug.element());
+	public start() {
+		this.router
+			.use("/", SignIn)
+			.use("/sign-up", SignUp)
+			.use("/settings", ProfileSettings)
+			.use("/messenger", ChatsCommunication)
+			.use("/404", NotFound)
+			.use("/500", ServerError)
+			.start();
 	}
 }

@@ -51,6 +51,12 @@ export default abstract class BaseBlock<Props extends IBaseBlockOwnProps> {
 		this.render();
 	}
 
+	public destroy() {
+		this.unmountComponent();
+		this.domElement?.remove();
+		this.domElement = null;
+	}
+
 	protected componentDidUpdate(newProps: Props): boolean {
 		return Object.keys(newProps).some((key) => {
 			if (key === "__children" || key === "__refs") {

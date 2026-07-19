@@ -1,0 +1,8 @@
+export const METHODS = {
+	GET: "GET",
+	POST: "POST",
+	PUT: "PUT",
+	DELETE: "DELETE",
+} as const;
+
+export const DEFAULT_TIMEOUT = 5000;

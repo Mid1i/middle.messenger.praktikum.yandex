@@ -5,7 +5,6 @@ export type Nullable<T> = T | null;
 export type ValidationRule = "name" | "login" | "email" | "password" | "phone" | "message";
 
 export type PageType =
-	| "plug"
 	| "signIn"
 	| "signUp"
 	| "notFound"

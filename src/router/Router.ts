@@ -1,6 +1,12 @@
 import type { ViewConstructor } from "./Route";
 
+import AuthUserAPI from "@/api/AuthUserAPI";
+import { setCurrentUser } from "@/models/UserModel";
+import prepareUser from "@/services/user";
+
 import Route from "./Route";
+
+const authUserAPI = new AuthUserAPI();
 
 export default class Router {
 	private static instance: Router;
@@ -8,14 +14,16 @@ export default class Router {
 	private readonly rootQuery!: string;
 	private readonly routes: Route[] = [];
 	private readonly history = window.history;
+	private readonly protectedPaths = new Set(["/messenger", "/settings"]);
 
 	private currentRoute: Route | null = null;
+	private navigationId = 0;
 
 	constructor(rootQuery: string) {
 		if (Router.instance) {
 			return Router.instance;
 		}
-		
+
 		this.rootQuery = rootQuery;
 		Router.instance = this;
 	}
@@ -47,8 +55,55 @@ export default class Router {
 		return this.routes.find((route) => route.match(pathname));
 	}
 
-	private onRoute(pathname: string) {
-		const route = this.getRoute(pathname) ?? this.getRoute("/404");
+	private onRoute(pathname: string): void {
+		const navigationId = ++this.navigationId;
+
+		void this.resolvePath(pathname).then((resolvedPath) => {
+			if (navigationId !== this.navigationId) {
+				return;
+			}
+
+			if (resolvedPath !== pathname) {
+				this.history.replaceState({}, "", resolvedPath);
+			}
+
+			this.renderRoute(resolvedPath);
+		});
+	}
+
+	private resolvePath(pathname: string): Promise<string> {
+		if (!this.protectedPaths.has(pathname)) {
+			return Promise.resolve(pathname);
+		}
+
+		return authUserAPI
+			.request()
+			.then((user) => {
+				setCurrentUser(prepareUser(user));
+				return pathname;
+			})
+			.catch((error: unknown) => {
+				const status = this.getHTTPStatus(error);
+
+				if (status === 404) {
+					return "/404";
+				}
+
+				if (status === undefined || status >= 500) {
+					return "/500";
+				}
+
+				return "/";
+			});
+	}
+
+	private renderRoute(pathname: string): void {
+		let route = this.getRoute(pathname);
+
+		if (!route) {
+			this.history.replaceState({}, "", "/404");
+			route = this.getRoute("/404");
+		}
 
 		if (!route) {
 			return;
@@ -57,6 +112,14 @@ export default class Router {
 		this.currentRoute?.leave();
 		this.currentRoute = route;
 		route.render();
+	}
+
+	private getHTTPStatus(error: unknown): number | undefined {
+		if (error instanceof Error && "status" in error && typeof error.status === "number") {
+			return error.status;
+		}
+
+		return undefined;
 	}
 
 	private setupLinkNavigation() {

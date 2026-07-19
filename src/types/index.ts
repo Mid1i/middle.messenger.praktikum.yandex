@@ -4,13 +4,7 @@ export type Nullable<T> = T | null;
 
 export type ValidationRule = "name" | "login" | "email" | "password" | "phone" | "message";
 
-export type PageType =
-	| "signIn"
-	| "signUp"
-	| "notFound"
-	| "serverError"
-	| "chats"
-	| "profile";
+export type PageType = "signIn" | "signUp" | "notFound" | "serverError" | "chats" | "profile";
 
 export interface IUser {
 	first_name: string;

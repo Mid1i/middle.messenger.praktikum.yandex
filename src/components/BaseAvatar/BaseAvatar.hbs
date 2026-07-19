@@ -1,7 +1,9 @@
 <div class="base-avatar rect-size">
-	{{!-- <img
-		class="base-avatar__image"
-		src="{{ url }}"
-		alt="{{ alt }}"
-	/> --}}
+	{{#if url}}
+		<img
+			class="base-avatar__image"
+			src="{{ url }}"
+			alt="{{ alt }}"
+		/>
+	{{/if}}
 </div>

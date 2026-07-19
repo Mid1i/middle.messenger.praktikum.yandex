@@ -4,4 +4,13 @@
 	gap: 16px;
 
 	width: 100%;
+
+	&__error {
+		align-self: center;
+
+		min-height: var(--XS-font-size);
+		margin: 0;
+
+		color: var(--text-negative);
+	}
 }

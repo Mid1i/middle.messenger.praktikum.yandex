@@ -12,7 +12,7 @@ export interface IRequestOptions {
 	data?: RequestData;
 	responseType?: XMLHttpRequestResponseType;
 	timeout?: number;
-};
+}
 
 export interface IHTTPErrorDetails {
 	status?: number;
@@ -21,6 +21,6 @@ export interface IHTTPErrorDetails {
 	reason?: "Request aborted" | "Network error" | "Request timeout";
 	timeout?: number;
 	request: XMLHttpRequest;
-};
+}
 
 export type HTTPError = Error & IHTTPErrorDetails;

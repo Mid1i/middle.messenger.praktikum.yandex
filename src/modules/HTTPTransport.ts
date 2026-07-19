@@ -6,7 +6,10 @@ import { createHTTPError, hasContentType, isPlainObject } from "@/services/reque
 import { parseResponse, queryStringify } from "@/services/requests";
 
 export default class HTTPTransport {
-	public get<TResponse = unknown>(url: string, options: IRequestOptions = {}): Promise<TResponse> {
+	public get<TResponse = unknown>(
+		url: string,
+		options: IRequestOptions = {},
+	): Promise<TResponse> {
 		return this.request<TResponse>(url, { ...options, method: METHODS.GET });
 	}
 
@@ -17,15 +20,24 @@ export default class HTTPTransport {
 		return this.request<TResponse>(url, { ...options, method: METHODS.POST });
 	}
 
-	public put<TResponse = unknown>(url: string, options: IRequestOptions = {}): Promise<TResponse> {
+	public put<TResponse = unknown>(
+		url: string,
+		options: IRequestOptions = {},
+	): Promise<TResponse> {
 		return this.request<TResponse>(url, { ...options, method: METHODS.PUT });
 	}
 
-	public delete<TResponse = unknown>(url: string, options: IRequestOptions = {}): Promise<TResponse> {
+	public delete<TResponse = unknown>(
+		url: string,
+		options: IRequestOptions = {},
+	): Promise<TResponse> {
 		return this.request<TResponse>(url, { ...options, method: METHODS.DELETE });
 	}
 
-	public request<TResponse = unknown>(url: string, options: IRequestOptions = {}): Promise<TResponse> {
+	public request<TResponse = unknown>(
+		url: string,
+		options: IRequestOptions = {},
+	): Promise<TResponse> {
 		const { headers = {}, method, data, responseType, timeout = DEFAULT_TIMEOUT } = options;
 
 		return new Promise<TResponse>((resolve, reject) => {
@@ -40,6 +52,7 @@ export default class HTTPTransport {
 				isGet && data !== undefined ? `${url}${queryStringify(data as QueryParams)}` : url;
 
 			xhr.open(method, requestUrl);
+			xhr.withCredentials = true;
 			xhr.timeout = timeout;
 
 			if (responseType) {

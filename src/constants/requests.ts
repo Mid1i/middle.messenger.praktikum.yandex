@@ -6,3 +6,5 @@ export const METHODS = {
 } as const;
 
 export const DEFAULT_TIMEOUT = 5000;
+
+export const BASE_URL = import.meta.env.VITE_BASE_URL;

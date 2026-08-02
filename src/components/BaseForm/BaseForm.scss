@@ -12,5 +12,9 @@
 		margin: 0;
 
 		color: var(--text-negative);
+
+		&:empty {
+			display: none;
+		}
 	}
 }

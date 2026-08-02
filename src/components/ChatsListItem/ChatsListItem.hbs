@@ -1,14 +1,20 @@
-<button class="chats-list-item {{#if isActive}} chats-list-item_active {{/if}}" type="button">
+<button
+	class="chats-list-item {{#if isActive}} chats-list-item_active {{/if}}"
+	type="button"
+	aria-pressed="{{#if isActive}}true{{else}}false{{/if}}"
+>
 	{{{ BaseAvatar 
 		alt="Аватар чата {{ title }}" 
 		url=avatar 
 	}}}
 	<div class="chats-list-item__content">
 		<span class="chats-list-item__title base-text">{{ title }}</span>
-		<span class="chats-list-item__text base-text base-text_size_xs">
-			<span class="chats-list-item__text base-text base-text_weight_bold">{{ last_message.user.first_name }}:</span> 
-			{{ last_message.content }}
-		</span>
+		{{#if last_message}}
+			<span class="chats-list-item__text base-text base-text_size_xs">
+				<span class="chats-list-item__text base-text base-text_weight_bold">{{ last_message.user.first_name }}:</span>
+				{{ last_message.content }}
+			</span>
+		{{/if}}
 	</div>
 	{{#if unread_count}}
 		<span 

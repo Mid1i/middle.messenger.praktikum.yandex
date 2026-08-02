@@ -85,5 +85,11 @@
 		margin-top: 4px;
 
 		color: var(--text-negative);
+
+		&:empty {
+			display: none;
+
+			margin-top: 0px;
+		}
 	}
 }

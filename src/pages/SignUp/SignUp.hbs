@@ -14,7 +14,7 @@
 			<h1 class="welcome-block__title base-text base-text_size_xl base-text_weight_medium">Регистрация</h1>
 			<p class="welcome-block__subtext base-text base-text_size_m">Создайте аккаунт, чтобы начать общение.</p>
 		</div>
-		{{#BaseForm}}
+		{{#BaseForm onSubmit=onSubmit}}
 			{{#each formSchema}}
 				{{{ BaseInput }}}
 			{{/each}}

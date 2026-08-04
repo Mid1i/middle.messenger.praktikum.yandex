@@ -5,33 +5,23 @@ import { DEFAULT_TIMEOUT, METHODS } from "@/constants/requests";
 import { createHTTPError, hasContentType, isPlainObject } from "@/services/requests";
 import { parseResponse, queryStringify } from "@/services/requests";
 
+type HTTPMethod = <R=unknown>(url: string, options?: IRequestOptions) => Promise<R>
+
 export default class HTTPTransport {
-	public get<TResponse = unknown>(
-		url: string,
-		options: IRequestOptions = {},
-	): Promise<TResponse> {
-		return this.request<TResponse>(url, { ...options, method: METHODS.GET });
+	public get: HTTPMethod = (url, options = {}) => {
+		return this.request(url, { ...options, method: METHODS.GET });
 	}
 
-	public post<TResponse = unknown>(
-		url: string,
-		options: IRequestOptions = {},
-	): Promise<TResponse> {
-		return this.request<TResponse>(url, { ...options, method: METHODS.POST });
+	public post: HTTPMethod = (url, options = {}) => {
+		return this.request(url, { ...options, method: METHODS.POST });
 	}
 
-	public put<TResponse = unknown>(
-		url: string,
-		options: IRequestOptions = {},
-	): Promise<TResponse> {
-		return this.request<TResponse>(url, { ...options, method: METHODS.PUT });
+	public put: HTTPMethod = (url, options = {}) => {
+		return this.request(url, { ...options, method: METHODS.PUT });
 	}
 
-	public delete<TResponse = unknown>(
-		url: string,
-		options: IRequestOptions = {},
-	): Promise<TResponse> {
-		return this.request<TResponse>(url, { ...options, method: METHODS.DELETE });
+	public delete: HTTPMethod = (url, options = {}) => {
+		return this.request(url, { ...options, method: METHODS.DELETE });
 	}
 
 	public request<TResponse = unknown>(

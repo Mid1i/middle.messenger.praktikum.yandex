@@ -9,16 +9,16 @@
 		</div>
 		<a
 			class="aside-panel__link aside-panel__link_chats {{#if (is-equal activePage 'chats')}} aside-panel__link_active {{/if}}"
-			href="#"
-			data-href="chats"
+			href="/messenger"
+			data-href="/messenger"
 			aria-label="Перейти к чатам"
 		>
 			<div class="aside-panel__icon rect-size masked-block"></div>
 		</a>
 		<a 
 			class="aside-panel__link aside-panel__link_profile {{#if (is-equal activePage 'profile')}} aside-panel__link_active {{/if}}" 
-			href="#" 
-			data-href="profile"
+			href="/settings"
+			data-href="/settings"
 			aria-label="Перейти в профиль"
 		>
 			{{{ BaseAvatar alt="Профиль" url=avatar }}}

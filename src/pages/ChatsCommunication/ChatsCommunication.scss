@@ -79,6 +79,12 @@
 		&::-webkit-scrollbar {
 			display: none;
 		}
+
+		&-state {
+			place-self: center;
+
+			padding-top: 200px;
+		}
 	}
 }
 
@@ -227,5 +233,88 @@
 
 	&__empty-text {
 		color: var(--text-base-secondary);
+	}
+}
+
+.chat-popup {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+
+	padding: 32px;
+
+	&__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+	}
+
+	&__close {
+		font-size: 32px;
+		line-height: 1;
+		color: var(--text-base-secondary);
+
+		transition: color 0.3s;
+
+		&:hover,
+		&:focus-visible {
+			color: var(--text-base-primary);
+		}
+	}
+}
+
+.chat-users-popup {
+	max-height: 80vh;
+	overflow: auto;
+
+	&__search {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: start;
+		gap: 16px;
+
+		&-button {
+			margin-top: 27px;
+
+			height: 40px;
+		}
+	}
+
+	&__section,
+	&__list {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	&__user {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+
+		padding: 8px 0;
+	}
+
+	&__user-info {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+
+		min-width: 0;
+	}
+
+	&__action {
+		color: var(--base-link-text-primary);
+
+		&_danger,
+		&:hover,
+		&:focus-visible {
+			color: var(--text-negative);
+		}
+	}
+
+	&__error {
+		color: var(--text-negative);
 	}
 }

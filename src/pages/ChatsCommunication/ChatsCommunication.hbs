@@ -1,10 +1,15 @@
 <main class="chats-communication">
-	{{{ AsidePanel activePage="chats" }}}
+	{{{ AsidePanel activePage="chats" avatar=currentUser.avatar }}}
 	<div class="chats-communication__content">
 		<section class="chats-communication__chats chats-section">
 			<header class="chats-section__header">
 				<h1 class="chats-section__title base-text base-text_size_l base-text_weight_medium">Чаты</h1>
-				{{#BaseButton ariaLabel="Новый чат" variant="secondary" }}
+				{{#BaseButton
+					ariaLabel="Новый чат"
+					variant="secondary"
+					type="button"
+					onClick=onOpenCreateChatPopup
+				}}
 					<div class="chats-section__add-icon rect-size masked-block"></div>
 				{{/BaseButton}}
 			</header>
@@ -18,9 +23,23 @@
 				<div class="chats-section__search-icon rect-size masked-block"></div>
 			</div>
 			<div class="chats-section__list">
-				{{#each chats}}
-					{{{ ChatsListItem isActive=(is-equal 1 @index) }}}
-				{{/each}}
+				{{#if isChatsLoading}}
+					<p class="chats-section__list-state base-text base-text_size_s" role="status">Загрузка чатов...</p>
+				{{else}}
+					{{#if chatsError}}
+						<p class="base-text base-text_size_s" role="alert">{{ chatsError }}</p>
+						{{else}}
+						{{#each chats}}
+							{{{
+								ChatsListItem
+								isActive=(is-equal ../selectedChatId id)
+								onSelect=../onSelectChat
+							}}}
+						{{else}}
+							<p class="chats-section__list-state base-text base-text_size_s" role="status">У вас пока нет чатов.</p>
+						{{/each}}
+					{{/if}}
+				{{/if}}
 			</div>
 		</section>
 		<section class="chats-communication__chat-window chat-window">
@@ -31,7 +50,12 @@
 							{{{ BaseAvatar alt="Аватар чата {{ title }}" url=avatar }}}
 							<h3 class="chat-window__title base-text base-text_size_l base-text_weight_medium">{{ title }}</h3>
 						</div>
-						{{#BaseButton ariaLabel="Открыть настройки чата" variant="secondary" }}
+						{{#BaseButton
+							ariaLabel="Открыть настройки чата"
+							variant="secondary"
+							type="button"
+							onClick=../onOpenUsersPopup
+						}}
 							<div class="chat-window__options-icon rect-size masked-block"></div>
 						{{/BaseButton}}
 					</header>
@@ -85,4 +109,107 @@
 			{{/with}}
 		</section>
 	</div>
+
+	{{#BasePopup ariaLabel="Создание чата" isOpened=createChatPopupOpened}}
+		{{#BaseForm className="chat-popup" onSubmit=onCreateChatSubmit}}
+			<header class="chat-popup__header">
+				<h3 class="chat-popup__title base-text base-text_size_l base-text_weight_medium">Новый чат</h3>
+				<button
+					class="chat-popup__close base-text"
+					type="button"
+					aria-label="Закрыть окно создания чата"
+					data-close-create-chat-popup
+				>×</button>
+			</header>
+			{{{
+				BaseInput
+				label="Название чата"
+				placeholder="Введите название"
+				name="title"
+				id="chat-title"
+				validationRule="message"
+			}}}
+			{{#BaseButton type="submit"}}Создать{{/BaseButton}}
+		{{/BaseForm}}
+	{{/BasePopup}}
+
+	{{#BasePopup ariaLabel="Участники чата" isOpened=usersPopupOpened}}
+		<div class="chat-popup chat-users-popup">
+			<header class="chat-popup__header">
+				<h3 class="chat-popup__title base-text base-text_size_l base-text_weight_medium">
+					Участники: {{ currentChat.title }}
+				</h3>
+				<button
+					class="chat-popup__close base-text"
+					type="button"
+					aria-label="Закрыть список участников"
+					data-close-users-popup
+				>×</button>
+			</header>
+
+			{{#BaseForm className="chat-users-popup__search" onSubmit=onUserSearchSubmit}}
+				{{{
+					BaseInput
+					label="Добавить пользователя"
+					placeholder="Введите логин"
+					name="login"
+					id="chat-user-login"
+					validationRule="login"
+				}}}
+				{{#BaseButton className="chat-users-popup__search-button" type="submit"}}Найти{{/BaseButton}}
+			{{/BaseForm}}
+
+			{{#if hasUserSearch}}
+				<section class="chat-users-popup__section">
+					<h4 class="chat-users-popup__subtitle base-text base-text_size_m base-text_weight_medium">Результаты поиска</h4>
+					{{#each userSearchResults}}
+						<div class="chat-users-popup__user">
+							{{{ BaseAvatar url=avatar alt="Аватар пользователя" }}}
+							<div class="chat-users-popup__user-info">
+								<span class="base-text base-text_size_m">{{ first_name }} {{ second_name }}</span>
+								<span class="base-text base-text_size_s">@{{ login }}</span>
+							</div>
+							<button
+								class="chat-users-popup__action base-text"
+								type="button"
+								data-add-user-id="{{ id }}"
+							>Добавить</button>
+						</div>
+					{{else}}
+						<p class="base-text base-text_size_s" role="status">Пользователи не найдены.</p>
+					{{/each}}
+				</section>
+			{{/if}}
+
+			<section class="chat-users-popup__section">
+				<h4 class="chat-users-popup__subtitle base-text base-text_size_m base-text_weight_medium">В чате</h4>
+				{{#if isChatUsersLoading}}
+					<p class="base-text base-text_size_s" role="status">Загрузка участников...</p>
+				{{else}}
+					<div class="chat-users-popup__list">
+						{{#each chatUsers}}
+							<div class="chat-users-popup__user">
+								{{{ BaseAvatar url=avatar alt="Аватар участника" }}}
+								<div class="chat-users-popup__user-info">
+									<span class="base-text base-text_size_m">{{ first_name }} {{ second_name }}</span>
+									<span class="base-text base-text_size_s">@{{ login }}</span>
+								</div>
+								<button
+									class="chat-users-popup__action chat-users-popup__action_danger base-text"
+									type="button"
+									data-delete-user-id="{{ id }}"
+								>Удалить</button>
+							</div>
+						{{else}}
+							<p class="base-text base-text_size_s" role="status">В чате пока нет участников.</p>
+						{{/each}}
+					</div>
+				{{/if}}
+			</section>
+
+			{{#if usersError}}
+				<p class="chat-users-popup__error base-text base-text_size_s" role="alert">{{ usersError }}</p>
+			{{/if}}
+		</div>
+	{{/BasePopup}}
 </main>

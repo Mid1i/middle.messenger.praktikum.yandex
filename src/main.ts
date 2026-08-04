@@ -37,4 +37,4 @@ registerComponent(ChatMessage);
 registerComponent(ChatsListItem);
 
 const app = new AppController();
-app.render();
+app.start();

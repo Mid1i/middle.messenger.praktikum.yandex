@@ -4,14 +4,7 @@ export type Nullable<T> = T | null;
 
 export type ValidationRule = "name" | "login" | "email" | "password" | "phone" | "message";
 
-export type PageType =
-	| "plug"
-	| "signIn"
-	| "signUp"
-	| "notFound"
-	| "serverError"
-	| "chats"
-	| "profile";
+export type PageType = "signIn" | "signUp" | "notFound" | "serverError" | "chats" | "profile";
 
 export interface IUser {
 	first_name: string;
@@ -23,14 +16,7 @@ export interface IUser {
 	phone: string;
 }
 
-export interface IChatsItem {
-	id: number;
-	title: string;
-	avatar: string;
-	unread_count: number;
-	created_by: number;
-	last_message: IMessage;
-}
+export type { IChat as IChatsItem } from "@/types/chats";
 
 export interface IMessage {
 	user: IUser;

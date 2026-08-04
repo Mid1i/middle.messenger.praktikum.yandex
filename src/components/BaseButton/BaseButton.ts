@@ -10,10 +10,23 @@ export interface IBaseButtonProps extends IBaseBlockOwnProps {
 	disabled?: boolean;
 	ariaLabel?: string;
 	type?: "button" | "submit" | "reset";
+	onClick?: (event: Event) => void | Promise<void>;
 }
 
 export default class BaseButton extends BaseBlock<IBaseButtonProps> {
 	public static componentName = "BaseButton";
 
 	protected template = template;
+
+	constructor(props: IBaseButtonProps) {
+		super(props);
+
+		if (props.onClick) {
+			this.events = {
+				click: (event) => {
+					void this.props.onClick?.(event);
+				},
+			};
+		}
+	}
 }

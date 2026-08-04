@@ -1,14 +1,14 @@
 import type { IBaseInputProps } from "@/components/BaseInput";
 
 import { CURRENT_USER } from "@/models/UserModel";
+import type { IUser } from "@/types";
 
-export const PROFILE_INPUTS: IBaseInputProps[] = [
+const PROFILE_INPUTS_TEMPLATE: IBaseInputProps[] = [
 	{
 		label: "Логин",
 		name: "login",
 		id: "login",
 		placeholder: "ivanivanov",
-		defaultValue: CURRENT_USER.login,
 		type: "text",
 		validationRule: "login",
 	},
@@ -17,7 +17,6 @@ export const PROFILE_INPUTS: IBaseInputProps[] = [
 		name: "first_name",
 		id: "first_name",
 		placeholder: "Иван",
-		defaultValue: CURRENT_USER.first_name,
 		type: "text",
 		validationRule: "name",
 	},
@@ -26,7 +25,6 @@ export const PROFILE_INPUTS: IBaseInputProps[] = [
 		name: "second_name",
 		id: "second_name",
 		placeholder: "Иванов",
-		defaultValue: CURRENT_USER.second_name,
 		type: "text",
 		validationRule: "name",
 	},
@@ -35,7 +33,6 @@ export const PROFILE_INPUTS: IBaseInputProps[] = [
 		name: "display_name",
 		id: "display_name",
 		placeholder: "Иван",
-		defaultValue: CURRENT_USER.display_name,
 		type: "text",
 		validationRule: "login",
 	},
@@ -44,7 +41,6 @@ export const PROFILE_INPUTS: IBaseInputProps[] = [
 		name: "email",
 		id: "email",
 		placeholder: "example@yandex.ru",
-		defaultValue: CURRENT_USER.email,
 		type: "text",
 		validationRule: "email",
 	},
@@ -53,11 +49,19 @@ export const PROFILE_INPUTS: IBaseInputProps[] = [
 		name: "phone",
 		id: "phone",
 		placeholder: "+7 (900) 111-11-11",
-		defaultValue: CURRENT_USER.phone,
 		type: "text",
 		validationRule: "phone",
 	},
 ];
+
+export function getProfileInputs(user: IUser): IBaseInputProps[] {
+	return PROFILE_INPUTS_TEMPLATE.map((input) => ({
+		...input,
+		defaultValue: String(user[input.name as keyof IUser] ?? ""),
+	}));
+}
+
+export const PROFILE_INPUTS = getProfileInputs(CURRENT_USER);
 
 export const PASSWORD_INPUTS: IBaseInputProps[] = [
 	{

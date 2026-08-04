@@ -1,10 +1,14 @@
 <main class="profile-settings">
-	{{{ AsidePanel activePage="profile" }}}
+	{{{ AsidePanel activePage="profile" avatar=currentUser.avatar }}}
 	<div class="profile-settings__content">
 		{{#with currentUser}}
 			<header class="profile-settings__header">
 				<div class="profile-settings__header-wrapper">
-					<button class="profile-settings__header-avatar" type="button">
+					<button
+						class="profile-settings__header-avatar"
+						type="button"
+						data-open-avatar-popup
+					>
 						{{{ BaseAvatar url=avatar }}}
 						<span class="profile-settings__change-avatar base-text base-text_size_m">Поменять <br/> аватар</span>
 					</button>
@@ -13,7 +17,11 @@
 						<span class="profile-settings__header-login base-text base-text_size_m">@{{ login }}</span>
 					</div>
 				</div>
-				{{#BaseButton className="profile-settings__logout-button" }}
+				{{#BaseButton
+					className="profile-settings__logout-button"
+					type="button"
+					onClick=../onLogout
+				}}
 					Выйти
 					<div class="profile-settings__logout-icon rect-size masked-block"></div>
 				{{/BaseButton}}
@@ -21,43 +29,70 @@
 		{{/with}}
 		<div class="profile-settings__main">
 			<h1 class="profile-settings__title base-text base-text_size_xl base-text_weight_medium">Профиль</h1>
-			{{#BaseForm className="profile-settings__form" }}
+			{{#BaseForm
+				className="profile-settings__form"
+				onSubmit=onProfileSubmit
+			}}
 				{{#each formSchema}}
-					{{{ BaseInput readonly=true variant="secondary" }}}
+					{{{ BaseInput readonly=../profileReadonly variant="secondary" }}}
 				{{/each}}
 				{{#BaseButton className="profile-settings__data-button" type="submit" }}
-					Изменить данные
+					{{#if isProfileEditing}}Сохранить{{else}}Изменить данные{{/if}}
 				{{/BaseButton}}
-				<button class="profile-settings__password-button base-text base-text_size_m base-text_weight_medium" type="button">
+				<button
+					class="profile-settings__password-button base-text base-text_size_m base-text_weight_medium"
+					type="button"
+					data-open-password-popup
+				>
 					Изменить пароль
 				</button>
 			{{/BaseForm}}
 		</div>
 	</div>
 
-	{{#BasePopup ariaLabel="Изменение аватара" }}
-		{{#BaseForm className="profile-settings__profile-popup profile-popup" }}
+	{{#BasePopup ariaLabel="Изменение аватара" isOpened=avatarPopupOpened }}
+		{{#BaseForm
+			className="profile-settings__profile-popup profile-popup"
+			onSubmit=onAvatarSubmit
+		}}
 			<h3 class="profile-popup__title base-text base-text_size_l base-text_weight-medium">Загрузите новый аватар пользователя</h3>
-			<label class="profile-popup__upload-field">
-				<div class="profile-popup__upload-icon rect-size masked-block"></div>
-				<p class="profile-popup__hint-text base-text base-text_size_m base-text_weight_semibold">Перетащите файл сюда <br/> или выберите на устройстве</p>
+			<label class="profile-popup__upload-field" data-avatar-dropzone>
+				{{#if avatarPreviewUrl}}
+					<img
+						class="profile-popup__preview"
+						src="{{ avatarPreviewUrl }}"
+						alt="Предпросмотр нового аватара"
+					/>
+				{{else}}
+					<div class="profile-popup__upload-icon rect-size masked-block"></div>
+					<p class="profile-popup__hint-text base-text base-text_size_m base-text_weight_semibold">
+						Перетащите файл сюда <br/> или выберите на устройстве
+					</p>
+				{{/if}}
 
 				<input 
 					class="profile-popup__input"
-					accept="image/*"
+					accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif"
 					type="file"
 					id="avatar"
-					name="avatar"	
+					name="avatar"
+					data-avatar-input
 				/>
 			</label>
+			{{#if avatarError}}
+				<p class="profile-popup__error base-text base-text_size_s" role="alert">{{ avatarError }}</p>
+			{{/if}}
 			{{#BaseButton type="submit" }}
 				Сохранить
 			{{/BaseButton}}
 		{{/BaseForm}}
 	{{/BasePopup}}
 
-	{{#BasePopup ariaLabel="Изменение пароля" }}
-		{{#BaseForm className="profile-settings__profile-popup profile-popup" }}
+	{{#BasePopup ariaLabel="Изменение пароля" isOpened=passwordPopupOpened }}
+		{{#BaseForm
+			className="profile-settings__profile-popup profile-popup"
+			onSubmit=onPasswordSubmit
+		}}
 			<h3 class="profile-popup__title base-text base-text_size_l base-text_weight-medium">Изменение пароля</h3>
 			<div class="profile-popup__form-fields">
 				{{#each passwordFormSchema }}

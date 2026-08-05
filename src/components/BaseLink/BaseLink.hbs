@@ -6,8 +6,8 @@
 		base-text_size_m 
 		base-text_weight_medium
 	" 
-	href="{{ href }}"
-	data-href="{{ href }}"
+	href="{{ safe-url href }}"
+	data-href="{{ safe-url href }}"
 >
 	{{{ slot }}}
 </a>

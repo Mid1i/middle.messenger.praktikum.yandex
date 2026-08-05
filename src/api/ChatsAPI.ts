@@ -1,4 +1,10 @@
-import type { IChat, IChatsRequest, ICreateChatRequest, ICreateChatResponse } from "@/types/chats";
+import type {
+	IChat,
+	IChatsRequest,
+	ICreateChatRequest,
+	ICreateChatResponse,
+	IDeleteChatRequest,
+} from "@/types/chats";
 
 import { BASE_URL } from "@/constants/requests";
 import HTTPTransport from "@/modules/HTTPTransport";
@@ -12,5 +18,9 @@ export default class ChatsAPI {
 
 	public create(data: ICreateChatRequest): Promise<ICreateChatResponse> {
 		return chatsTransport.post<ICreateChatResponse>(`${BASE_URL}/chats`, { data });
+	}
+
+	public delete(data: IDeleteChatRequest): Promise<void> {
+		return chatsTransport.delete<void>(`${BASE_URL}/chats`, { data });
 	}
 }

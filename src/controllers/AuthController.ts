@@ -39,7 +39,10 @@ export default abstract class AuthController {
 		const router = new Router("#app");
 		const status = this.getHTTPStatus(error);
 
-		if (this.isErrorResponse(error.response) && error.response.reason === "User already in system") {
+		if (
+			this.isErrorResponse(error.response) &&
+			error.response.reason === "User already in system"
+		) {
 			router.go("/messenger");
 			return true;
 		}

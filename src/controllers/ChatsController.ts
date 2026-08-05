@@ -1,5 +1,6 @@
 import type {
 	IChat,
+	IChatTokenResponse,
 	IChatsRequest,
 	IChatUser,
 	IChatUsersFilter,
@@ -8,6 +9,8 @@ import type {
 } from "@/types/chats";
 
 import ChatsAPI from "@/api/ChatsAPI";
+import ChatAvatarAPI from "@/api/ChatAvatarAPI";
+import ChatTokenAPI from "@/api/ChatTokenAPI";
 import ChatUsersAPI from "@/api/ChatUsersAPI";
 import UserSearchAPI from "@/api/UserSearchAPI";
 import AuthController from "@/controllers/AuthController";
@@ -15,10 +18,23 @@ import Router from "@/router";
 import { prepareAvatarUrl } from "@/services/user";
 
 const chatsAPI = new ChatsAPI();
+const chatAvatarAPI = new ChatAvatarAPI();
+const chatTokenAPI = new ChatTokenAPI();
 const chatUsersAPI = new ChatUsersAPI();
 const userSearchAPI = new UserSearchAPI();
 
 export default class ChatsController extends AuthController {
+	public updateChatAvatar(chatId: number, avatar: File): Promise<IChat> {
+		return chatAvatarAPI
+			.request(chatId, avatar)
+			.then((chat) => this.prepareChat(chat))
+			.catch((error: unknown) => this.handleChatError(error));
+	}
+
+	public getChatToken(chatId: number): Promise<IChatTokenResponse> {
+		return chatTokenAPI.request(chatId).catch((error: unknown) => this.handleChatError(error));
+	}
+
 	public getChats(filters: IChatsRequest = {}): Promise<IChat[]> {
 		return chatsAPI
 			.request(filters)
@@ -36,6 +52,14 @@ export default class ChatsController extends AuthController {
 		return chatsAPI
 			.create({ title: preparedTitle })
 			.then(() => chatsAPI.request())
+			.then((chats) => chats.map((chat) => this.prepareChat(chat)))
+			.catch((error: unknown) => this.handleChatError(error));
+	}
+
+	public deleteChat(chatId: number, filters: IChatsRequest = {}): Promise<IChat[]> {
+		return chatsAPI
+			.delete({ chatId })
+			.then(() => chatsAPI.request(filters))
 			.then((chats) => chats.map((chat) => this.prepareChat(chat)))
 			.catch((error: unknown) => this.handleChatError(error));
 	}

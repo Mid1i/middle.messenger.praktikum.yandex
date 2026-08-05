@@ -1,4 +1,7 @@
-<li class="chat-message {{#if isIncoming}} chat-message_incoming {{/if}}">
+<li
+	class="chat-message {{#if isIncoming}} chat-message_incoming {{/if}}"
+	data-message-id="{{ id }}"
+>
 	{{#if isIncoming}}
 		{{{ BaseAvatar 
 			alt="Аватар пользователя {{ user.first_name }} {{ user.second_name }}" 

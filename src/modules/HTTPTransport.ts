@@ -5,24 +5,24 @@ import { DEFAULT_TIMEOUT, METHODS } from "@/constants/requests";
 import { createHTTPError, hasContentType, isPlainObject } from "@/services/requests";
 import { parseResponse, queryStringify } from "@/services/requests";
 
-type HTTPMethod = <R=unknown>(url: string, options?: IRequestOptions) => Promise<R>
+type HTTPMethod = <R = unknown>(url: string, options?: IRequestOptions) => Promise<R>;
 
 export default class HTTPTransport {
 	public get: HTTPMethod = (url, options = {}) => {
 		return this.request(url, { ...options, method: METHODS.GET });
-	}
+	};
 
 	public post: HTTPMethod = (url, options = {}) => {
 		return this.request(url, { ...options, method: METHODS.POST });
-	}
+	};
 
 	public put: HTTPMethod = (url, options = {}) => {
 		return this.request(url, { ...options, method: METHODS.PUT });
-	}
+	};
 
 	public delete: HTTPMethod = (url, options = {}) => {
 		return this.request(url, { ...options, method: METHODS.DELETE });
-	}
+	};
 
 	public request<TResponse = unknown>(
 		url: string,
@@ -32,7 +32,7 @@ export default class HTTPTransport {
 
 		return new Promise<TResponse>((resolve, reject) => {
 			if (!method) {
-				reject(new Error("HTTP method is required"));
+				reject(new Error("Не указан метод HTTP-запроса"));
 				return;
 			}
 
@@ -60,7 +60,7 @@ export default class HTTPTransport {
 				}
 
 				reject(
-					createHTTPError(`Request failed with status ${xhr.status}`, {
+					createHTTPError(`Сервер вернул ошибку ${xhr.status}`, {
 						status: xhr.status,
 						statusText: xhr.statusText,
 						response: parseResponse(xhr),
@@ -71,17 +71,25 @@ export default class HTTPTransport {
 
 			xhr.onabort = () => {
 				reject(
-					createHTTPError("Request aborted", { reason: "Request aborted", request: xhr }),
+					createHTTPError("Запрос был отменён", {
+						reason: "Request aborted",
+						request: xhr,
+					}),
 				);
 			};
 
 			xhr.onerror = () => {
-				reject(createHTTPError("Network error", { reason: "Network error", request: xhr }));
+				reject(
+					createHTTPError("Не удалось связаться с сервером", {
+						reason: "Network error",
+						request: xhr,
+					}),
+				);
 			};
 
 			xhr.ontimeout = () => {
 				reject(
-					createHTTPError("Request timeout", {
+					createHTTPError("Сервер не ответил вовремя", {
 						reason: "Request timeout",
 						timeout,
 						request: xhr,

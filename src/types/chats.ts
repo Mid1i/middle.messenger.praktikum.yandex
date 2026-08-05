@@ -14,6 +14,34 @@ export interface ICreateChatResponse {
 	id: number;
 }
 
+export interface IDeleteChatRequest extends QueryParams {
+	chatId: number;
+}
+
+export interface IChatTokenResponse {
+	token: string;
+}
+
+export interface IChatSocketFile {
+	id: number;
+	user_id: number;
+	path: string;
+	filename: string;
+	content_type: string;
+	content_size: number;
+	upload_date: string;
+}
+
+export interface IChatSocketMessage {
+	id?: number | string;
+	chat_id?: number;
+	time: string;
+	type: "message" | "file";
+	user_id: number | string;
+	content: string;
+	file?: IChatSocketFile;
+}
+
 export interface IChatLastMessageUser {
 	first_name: string;
 	second_name: string;

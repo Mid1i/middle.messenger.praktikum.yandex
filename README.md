@@ -201,6 +201,16 @@ npm run start
 
 ## Проверка качества кода
 
+Тесты Vitest запускаются в окружении `happy-dom`:
+
+```bash
+npm test
+npm run test:watch
+```
+
+Тестовые файлы находятся рядом с проверяемыми Router, компонентами и
+`HTTPTransport`.
+
 Полная проверка TypeScript, ESLint, Stylelint и Prettier:
 
 ```bash

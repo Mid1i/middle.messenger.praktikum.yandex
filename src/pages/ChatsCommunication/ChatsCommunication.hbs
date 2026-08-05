@@ -18,7 +18,8 @@
 					placeholder="Найти чат..." 
 					name="search" 
 					id="search" 
-					type="text" 
+					type="text"
+					defaultValue=chatSearchQuery
 				}}}
 				<div class="chats-section__search-icon rect-size masked-block"></div>
 			</div>
@@ -36,7 +37,9 @@
 								onSelect=../onSelectChat
 							}}}
 						{{else}}
-							<p class="chats-section__list-state base-text base-text_size_s" role="status">У вас пока нет чатов.</p>
+							<p class="chats-section__list-state base-text base-text_size_s" role="status">
+								{{#if ../chatSearchQuery}}Чаты не найдены.{{else}}У вас пока нет чатов.{{/if}}
+							</p>
 						{{/each}}
 					{{/if}}
 				{{/if}}
@@ -47,7 +50,17 @@
 				<section class="chat-window__inner">
 					<header class="chat-window__header">
 						<div class="chat-window__header-info">
-							{{{ BaseAvatar alt="Аватар чата {{ title }}" url=avatar }}}
+							<button
+								class="chat-window__avatar-button"
+								type="button"
+								aria-label="Изменить аватар чата {{ title }}"
+								data-open-chat-avatar-popup
+							>
+								{{{ BaseAvatar alt="Аватар чата {{ title }}" url=avatar }}}
+								<span class="chat-window__change-avatar base-text base-text_size_xs">
+									Поменять<br/>аватар
+								</span>
+							</button>
 							<h3 class="chat-window__title base-text base-text_size_l base-text_weight_medium">{{ title }}</h3>
 						</div>
 						{{#BaseButton
@@ -60,21 +73,41 @@
 						{{/BaseButton}}
 					</header>
 					<div class="chat-window__content">
+						{{#if ../messagesError}}
+							<p class="chat-window__state base-text base-text_size_s" role="alert">
+								{{ ../messagesError }}
+							</p>
+						{{/if}}
+						{{#if ../isMessagesLoading}}
+							<p class="chat-window__state base-text base-text_size_s" role="status">
+								Загрузка сообщений...
+							</p>
+						{{/if}}
 						<ul class="chat-window__message-list">
 							{{#each history}}
-								{{{ ChatMessage isIncoming=(is-odd @index) }}}
+								{{{ ChatMessage }}}
+							{{else}}
+								{{#unless ../isMessagesLoading}}
+									<li class="chat-window__state base-text base-text_size_s">
+										В этом чате пока нет сообщений.
+									</li>
+								{{/unless}}
 							{{/each}}
 						</ul>
 					</div>
 					<footer class="chat-window__footer">
-						{{#BaseForm className="chat-window__form" }}
+						{{#BaseForm
+							className="chat-window__form"
+							onSubmit=../onMessageSubmit
+							ref="messageForm"
+						}}
 							<textarea 
 								class="chat-window__message-input base-text"
 								data-validation-rule="message"
 								placeholder="Сообщение"
 								aria-label="Сообщение"
 								name="message"
-								id="message"	
+								id="message"
 							></textarea>
 							{{#BaseButton 
 								 ariaLabel="Прикрепить вложение"
@@ -109,6 +142,46 @@
 			{{/with}}
 		</section>
 	</div>
+
+	{{#BasePopup ariaLabel="Изменение аватара чата" isOpened=chatAvatarPopupOpened}}
+		{{#BaseForm
+			className="chat-avatar-popup"
+			onSubmit=onChatAvatarSubmit
+		}}
+			<h3 class="chat-avatar-popup__title base-text base-text_size_l base-text_weight_medium">
+				Загрузите новый аватар чата
+			</h3>
+			<label class="chat-avatar-popup__upload-field" data-chat-avatar-dropzone>
+				{{#if chatAvatarPreviewUrl}}
+					<img
+						class="chat-avatar-popup__preview"
+						src="{{ chatAvatarPreviewUrl }}"
+						alt="Предпросмотр нового аватара чата"
+					/>
+				{{else}}
+					<div class="chat-avatar-popup__upload-icon rect-size masked-block"></div>
+					<p class="chat-avatar-popup__hint-text base-text base-text_size_m base-text_weight_semibold">
+						Перетащите файл сюда <br/> или выберите на устройстве
+					</p>
+				{{/if}}
+
+				<input
+					class="chat-avatar-popup__input"
+					accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif"
+					type="file"
+					id="chat-avatar"
+					name="avatar"
+					data-chat-avatar-input
+				/>
+			</label>
+			{{#if chatAvatarError}}
+				<p class="chat-avatar-popup__error base-text base-text_size_s" role="alert">
+					{{ chatAvatarError }}
+				</p>
+			{{/if}}
+			{{#BaseButton type="submit"}}Сохранить{{/BaseButton}}
+		{{/BaseForm}}
+	{{/BasePopup}}
 
 	{{#BasePopup ariaLabel="Создание чата" isOpened=createChatPopupOpened}}
 		{{#BaseForm className="chat-popup" onSubmit=onCreateChatSubmit}}

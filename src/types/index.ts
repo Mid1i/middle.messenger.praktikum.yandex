@@ -7,6 +7,7 @@ export type ValidationRule = "name" | "login" | "email" | "password" | "phone" |
 export type PageType = "signIn" | "signUp" | "notFound" | "serverError" | "chats" | "profile";
 
 export interface IUser {
+	id: number;
 	first_name: string;
 	second_name: string;
 	display_name?: string;
@@ -16,10 +17,16 @@ export interface IUser {
 	phone: string;
 }
 
+export interface IMessageUser {
+	first_name: string;
+	second_name: string;
+	avatar: string;
+}
+
 export type { IChat as IChatsItem } from "@/types/chats";
 
 export interface IMessage {
-	user: IUser;
+	user: IMessageUser;
 	time: string;
 	content: string;
 }

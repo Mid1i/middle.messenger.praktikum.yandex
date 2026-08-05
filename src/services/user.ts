@@ -17,6 +17,7 @@ export function prepareAvatarUrl(avatar: string | null): string {
 
 export default function prepareUser(user: IAuthUserResponse): IUser {
 	return {
+		id: user.id,
 		first_name: user.first_name,
 		second_name: user.second_name,
 		display_name: user.display_name ?? undefined,

@@ -6,7 +6,7 @@ export function queryStringify(data: QueryParams): string {
 	}
 
 	const query = getParams(data)
-		.map(([key, value]) => `${key}=${value}`)
+		.map(([key, value]) => `${encodeURIComponent(key)}=${value}`)
 		.join("&");
 
 	return query ? `?${query}` : "";

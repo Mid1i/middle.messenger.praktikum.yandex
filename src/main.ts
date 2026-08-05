@@ -17,14 +17,15 @@ import formatDate from "@/helpers/formatDate";
 import isEqual from "@/helpers/isEqual";
 import notEqual from "@/helpers/notEqual";
 import setDefault from "@/helpers/setDefault";
+import safeUrl from "@/helpers/safeUrl";
 
 import AppController from "@/controllers/AppController";
 
 Handlebars.registerHelper("format-date", formatDate);
-Handlebars.registerHelper("is-odd", (index: number) => index % 2 !== 0);
 Handlebars.registerHelper("is-equal", isEqual);
 Handlebars.registerHelper("not-equal", notEqual);
 Handlebars.registerHelper("set-default", setDefault);
+Handlebars.registerHelper("safe-url", safeUrl);
 
 registerComponent(AsidePanel);
 registerComponent(BaseAvatar);

@@ -1,6 +1,5 @@
 import type { IBaseInputProps } from "@/components/BaseInput";
 
-import { CURRENT_USER } from "@/models/UserModel";
 import type { IUser } from "@/types";
 
 const PROFILE_INPUTS_TEMPLATE: IBaseInputProps[] = [
@@ -60,8 +59,6 @@ export function getProfileInputs(user: IUser): IBaseInputProps[] {
 		defaultValue: String(user[input.name as keyof IUser] ?? ""),
 	}));
 }
-
-export const PROFILE_INPUTS = getProfileInputs(CURRENT_USER);
 
 export const PASSWORD_INPUTS: IBaseInputProps[] = [
 	{

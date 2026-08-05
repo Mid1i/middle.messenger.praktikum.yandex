@@ -56,6 +56,14 @@ export default class ChatsController extends AuthController {
 			.catch((error: unknown) => this.handleChatError(error));
 	}
 
+	public deleteChat(chatId: number, filters: IChatsRequest = {}): Promise<IChat[]> {
+		return chatsAPI
+			.delete({ chatId })
+			.then(() => chatsAPI.request(filters))
+			.then((chats) => chats.map((chat) => this.prepareChat(chat)))
+			.catch((error: unknown) => this.handleChatError(error));
+	}
+
 	public getChatUsers(chatId: number, filters: IChatUsersFilter = {}): Promise<IChatUser[]> {
 		return chatUsersAPI
 			.request(chatId, filters)

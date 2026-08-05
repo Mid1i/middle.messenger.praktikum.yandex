@@ -84,6 +84,23 @@
 							</p>
 						{{/if}}
 						<ul class="chat-window__message-list">
+							{{#if ../hasMoreMessages}}
+								<li class="chat-window__load-older">
+									{{#if ../isOlderMessagesLoading}}
+										<span class="base-text base-text_size_s" role="status">
+											Загрузка сообщений...
+										</span>
+									{{else}}
+										{{#BaseButton
+											className="chat-window__load-older-button"
+											type="button"
+											onClick=../onLoadOlderMessages
+										}}
+											Загрузить более ранние
+										{{/BaseButton}}
+									{{/if}}
+								</li>
+							{{/if}}
 							{{#each history}}
 								{{{ ChatMessage }}}
 							{{else}}
@@ -279,6 +296,14 @@
 					</div>
 				{{/if}}
 			</section>
+
+			<button
+				class="chat-users-popup__delete-chat base-text base-text_size_m base-text_weight_medium"
+				type="button"
+				data-delete-chat
+			>
+				Удалить чат
+			</button>
 
 			{{#if usersError}}
 				<p class="chat-users-popup__error base-text base-text_size_s" role="alert">{{ usersError }}</p>

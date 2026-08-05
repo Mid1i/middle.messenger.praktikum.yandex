@@ -14,6 +14,10 @@ export interface ICreateChatResponse {
 	id: number;
 }
 
+export interface IDeleteChatRequest extends QueryParams {
+	chatId: number;
+}
+
 export interface IChatTokenResponse {
 	token: string;
 }

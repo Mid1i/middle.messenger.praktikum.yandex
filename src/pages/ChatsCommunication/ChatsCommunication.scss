@@ -218,6 +218,14 @@
 		}
 	}
 
+	&__load-older {
+		align-self: center;
+	}
+
+	&__load-older-button {
+		min-width: 220px;
+	}
+
 	&__footer {
 		padding: 16px 24px 24px;
 
@@ -455,5 +463,16 @@
 
 	&__error {
 		color: var(--text-negative);
+	}
+
+	&__delete-chat {
+		align-self: center;
+
+		color: var(--text-negative);
+
+		&:hover,
+		&:focus-visible {
+			text-decoration: underline;
+		}
 	}
 }

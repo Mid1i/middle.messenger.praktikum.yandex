@@ -14,6 +14,7 @@ import ChatWebSocket from "@/modules/ChatWebSocket";
 
 const chatsController = new ChatsController();
 const SELECTED_CHAT_KEY = "messenger:selected-chat-id";
+const MESSAGES_BATCH_SIZE = 20;
 const ALLOWED_AVATAR_TYPES = new Set([
 	"image/png",
 	"image/jpg",
@@ -39,6 +40,8 @@ export interface IChatsCommunicationProps extends IBaseBlockOwnProps {
 	isChatsLoading: boolean;
 	chatsError?: string;
 	isMessagesLoading: boolean;
+	isOlderMessagesLoading: boolean;
+	hasMoreMessages: boolean;
 	isSocketConnected: boolean;
 	messagesError?: string;
 	chatAvatarPopupOpened: boolean;
@@ -58,6 +61,7 @@ export interface IChatsCommunicationProps extends IBaseBlockOwnProps {
 	onUserSearchSubmit: (data: FormValues) => Promise<void>;
 	onMessageSubmit: (data: FormValues) => Promise<void>;
 	onChatAvatarSubmit: () => Promise<void>;
+	onLoadOlderMessages: () => void;
 }
 
 export default class ChatsCommunication extends BaseBlock<IChatsCommunicationProps> {
@@ -73,6 +77,9 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 	private chatAvatarPreviewUrl: string | null = null;
 	private chatSearchTimer: ReturnType<typeof setTimeout> | null = null;
 	private chatSearchRequestId = 0;
+	private loadedSocketMessageIds = new Set<string>();
+	private messageScrollAnchorId: string | null = null;
+	private shouldRestoreMessageFocus = false;
 
 	constructor() {
 		let selectChat: (chatId: number) => void = () => undefined;
@@ -82,6 +89,7 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 		let searchUsers: (data: FormValues) => Promise<void> = () => Promise.resolve();
 		let sendMessage: (data: FormValues) => Promise<void> = () => Promise.resolve();
 		let submitChatAvatar = (): Promise<void> => Promise.resolve();
+		let loadOlderMessages = (): void => undefined;
 
 		super({
 			chats: [],
@@ -91,6 +99,8 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 			chatSearchQuery: "",
 			isChatsLoading: true,
 			isMessagesLoading: false,
+			isOlderMessagesLoading: false,
+			hasMoreMessages: false,
 			isSocketConnected: false,
 			chatAvatarPopupOpened: false,
 			createChatPopupOpened: false,
@@ -106,6 +116,7 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 			onUserSearchSubmit: (data) => searchUsers(data),
 			onMessageSubmit: (data) => sendMessage(data),
 			onChatAvatarSubmit: () => submitChatAvatar(),
+			onLoadOlderMessages: () => loadOlderMessages(),
 		});
 
 		selectChat = (chatId) => {
@@ -117,6 +128,7 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 		searchUsers = (data) => this.searchUsers(data);
 		sendMessage = (data) => this.sendMessage(data);
 		submitChatAvatar = () => this.submitChatAvatar();
+		loadOlderMessages = () => this.loadOlderMessages();
 
 		this.events = {
 			click: this.handleClick,
@@ -131,6 +143,7 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 	protected componentDidMount(): void {
 		document.addEventListener("keydown", this.handleKeyDown);
 		this.scrollMessagesToBottom();
+		this.restoreMessageFocus();
 
 		if (this.chatsRequested) {
 			return;
@@ -151,6 +164,15 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 						error instanceof Error ? error.message : "Не удалось загрузить чаты",
 				});
 			});
+	}
+
+	protected componentDidUpdate(newProps: IChatsCommunicationProps): boolean {
+		const activeElement = document.activeElement;
+
+		this.shouldRestoreMessageFocus =
+			activeElement instanceof HTMLTextAreaElement && activeElement.name === "message";
+
+		return super.componentDidUpdate(newProps);
 	}
 
 	protected componentWillUnmount(): void {
@@ -186,6 +208,11 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 
 		if (target.closest("[data-close-users-popup]")) {
 			this.closeUsersPopup();
+			return;
+		}
+
+		if (target.closest("[data-delete-chat]")) {
+			void this.deleteCurrentChat();
 			return;
 		}
 
@@ -421,12 +448,16 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 
 		this.disconnectChat();
 		this.currentChatUsers = [];
+		this.loadedSocketMessageIds.clear();
+		this.messageScrollAnchorId = null;
 		sessionStorage.setItem(SELECTED_CHAT_KEY, String(chatId));
 
 		this.setProps({
 			selectedChatId: chatId,
 			currentChat: { ...chat, history: [] },
 			isMessagesLoading: true,
+			isOlderMessagesLoading: false,
+			hasMoreMessages: false,
 			isSocketConnected: false,
 			messagesError: undefined,
 		});
@@ -520,11 +551,38 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 			.map((message) => this.prepareMessage(message));
 		const history = this.mergeMessages(currentChat.history, preparedMessages);
 
+		messages.forEach((message) => this.loadedSocketMessageIds.add(this.getMessageId(message)));
+
 		this.setProps({
 			currentChat: { ...currentChat, history },
 			isMessagesLoading: isHistory ? false : this.props.isMessagesLoading,
+			isOlderMessagesLoading: isHistory ? false : this.props.isOlderMessagesLoading,
+			hasMoreMessages: isHistory
+				? messages.length === MESSAGES_BATCH_SIZE
+				: this.props.hasMoreMessages,
 			messagesError: undefined,
 		});
+	}
+
+	private loadOlderMessages(): void {
+		if (
+			!this.chatSocket ||
+			!this.props.isSocketConnected ||
+			!this.props.hasMoreMessages ||
+			this.props.isOlderMessagesLoading
+		) {
+			return;
+		}
+
+		this.messageScrollAnchorId = this.props.currentChat?.history[0]?.id ?? null;
+
+		this.setProps({ isOlderMessagesLoading: true, messagesError: undefined });
+
+		try {
+			this.chatSocket.requestOldMessages(this.loadedSocketMessageIds.size);
+		} catch (error) {
+			this.setMessagesError(error);
+		}
 	}
 
 	private prepareMessage(message: IChatSocketMessage): ChatViewMessage {
@@ -570,6 +628,7 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 	private setMessagesError(error: unknown, disconnect = true): void {
 		this.setProps({
 			isMessagesLoading: false,
+			isOlderMessagesLoading: false,
 			isSocketConnected: disconnect ? false : this.props.isSocketConnected,
 			messagesError:
 				error instanceof Error ? error.message : "Не удалось подключиться к чату",
@@ -600,8 +659,44 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 	private scrollMessagesToBottom(): void {
 		const messageList = this.element().querySelector<HTMLElement>(".chat-window__message-list");
 
-		if (messageList) {
-			messageList.scrollTop = messageList.scrollHeight;
+		if (!messageList) {
+			return;
+		}
+
+		if (this.messageScrollAnchorId) {
+			if (this.props.isOlderMessagesLoading) {
+				return;
+			}
+
+			const anchor = Array.from(
+				messageList.querySelectorAll<HTMLElement>("[data-message-id]"),
+			).find(({ dataset }) => dataset.messageId === this.messageScrollAnchorId);
+
+			this.messageScrollAnchorId = null;
+
+			if (anchor) {
+				messageList.scrollTop = anchor.offsetTop - messageList.offsetTop;
+				return;
+			}
+		}
+
+		messageList.scrollTop = messageList.scrollHeight;
+	}
+
+	private restoreMessageFocus(): void {
+		if (!this.shouldRestoreMessageFocus) {
+			return;
+		}
+
+		this.shouldRestoreMessageFocus = false;
+
+		const messageField = this.element().querySelector<HTMLTextAreaElement>(
+			'textarea[name="message"]',
+		);
+
+		if (messageField) {
+			messageField.focus({ preventScroll: true });
+			messageField.setSelectionRange(messageField.value.length, messageField.value.length);
 		}
 	}
 
@@ -613,6 +708,45 @@ export default class ChatsCommunication extends BaseBlock<IChatsCommunicationPro
 				chatsError: undefined,
 			});
 		});
+	}
+
+	private deleteCurrentChat(): Promise<void> {
+		const chatId = this.props.selectedChatId;
+		const chatTitle = this.props.currentChat?.title ?? "этот чат";
+
+		if (chatId === null || !window.confirm(`Удалить чат «${chatTitle}»?`)) {
+			return Promise.resolve();
+		}
+
+		this.setProps({ usersError: undefined });
+
+		const title = this.props.chatSearchQuery.trim();
+
+		return chatsController
+			.deleteChat(chatId, title ? { title } : {})
+			.then((chats) => {
+				this.chatRequestId += 1;
+				this.disconnectChat();
+				this.currentChatUsers = [];
+				this.loadedSocketMessageIds.clear();
+				this.messageScrollAnchorId = null;
+				sessionStorage.removeItem(SELECTED_CHAT_KEY);
+				this.setProps({
+					chats,
+					selectedChatId: null,
+					currentChat: null,
+					isMessagesLoading: false,
+					isOlderMessagesLoading: false,
+					hasMoreMessages: false,
+					isSocketConnected: false,
+					usersPopupOpened: false,
+					chatUsers: [],
+					userSearchResults: [],
+					hasUserSearch: false,
+					usersError: undefined,
+				});
+			})
+			.catch((error: unknown) => this.setUsersError(error));
 	}
 
 	private openUsersPopup(): void {
